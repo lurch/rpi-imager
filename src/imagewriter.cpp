@@ -474,7 +474,7 @@ void ImageWriter::setEngine(QQmlApplicationEngine *engine)
 }
 
 /* Set URL to download from */
-void ImageWriter::setSrc(const QUrl &url, quint64 downloadLen, quint64 extrLen, QByteArray expectedHash, bool multifilesinzip, QString parentcategory, QString osname, QByteArray initFormat, QString releaseDate)
+void ImageWriter::setSrc(const QUrl &url, quint64 downloadLen, quint64 extrLen, QByteArray expectedHash, bool multifilesinzip, QString parentcategory, QString osname, InitFormat initFormat, QString releaseDate)
 {
     _src = url;
     _downloadLen = downloadLen;
@@ -483,9 +483,9 @@ void ImageWriter::setSrc(const QUrl &url, quint64 downloadLen, quint64 extrLen, 
     _multipleFilesInZip = multifilesinzip;
     _parentCategory = parentcategory;
     _osName = osname;
-    _initFormat = (initFormat == "none") ? "" : initFormat;
+    _initFormat = (initFormat == None) ? Empty : initFormat;
     _osReleaseDate = releaseDate;
-    qDebug() << "setSrc: initFormat parameter:" << initFormat << "-> _initFormat set to:" << _initFormat;
+    qDebug() << "setSrc: initFormat parameter:" << initFormatToString(initFormat) << "-> _initFormat set to:" << initFormatToString(_initFormat);
 
     if (!_downloadLen && url.isLocalFile())
     {
@@ -1056,7 +1056,7 @@ void ImageWriter::startWrite()
 
     _thread->setVerifyEnabled(_verifyEnabled);
     _thread->setUserAgent(QString("Mozilla/5.0 rpi-imager/%1").arg(staticVersion()).toUtf8());
-    qDebug() << "startWrite: Passing to thread - initFormat:" << _initFormat << "cloudinit empty:" << _cloudinit.isEmpty() << "cloudinitNetwork empty:" << _cloudinitNetwork.isEmpty();
+    qDebug() << "startWrite: Passing to thread - initFormat:" << initFormatToString(_initFormat) << "cloudinit empty:" << _cloudinit.isEmpty() << "cloudinitNetwork empty:" << _cloudinitNetwork.isEmpty();
     _thread->setImageCustomisation(_config, _cmdline, _firstrun, _cloudinit, _cloudinitNetwork, _initFormat, _advancedOptions);
     
     // Pass debug options to the thread
@@ -2720,7 +2720,7 @@ bool ImageWriter::isSecureBootForcedByCliFlag() const
     return _forceSecureBootEnabled;
 }
 
-void ImageWriter::setImageCustomisation(const QByteArray &config, const QByteArray &cmdline, const QByteArray &firstrun, const QByteArray &cloudinit, const QByteArray &cloudinitNetwork, const ImageOptions::AdvancedOptions opts, const QByteArray &initFormat)
+void ImageWriter::setImageCustomisation(const QByteArray &config, const QByteArray &cmdline, const QByteArray &firstrun, const QByteArray &cloudinit, const QByteArray &cloudinitNetwork, const ImageOptions::AdvancedOptions opts, const InitFormat initFormat)
 {
     _config = config;
     _cmdline = cmdline;
@@ -2731,7 +2731,7 @@ void ImageWriter::setImageCustomisation(const QByteArray &config, const QByteArr
     
     // If initFormat is provided, use it; otherwise keep current value
     // This allows CLI to explicitly set the format along with content
-    if (!initFormat.isEmpty()) {
+    if (initFormat != Empty) {
         _initFormat = initFormat;
     }
 
@@ -2740,7 +2740,7 @@ void ImageWriter::setImageCustomisation(const QByteArray &config, const QByteArr
     qDebug() << "Custom firstrun.sh:" << firstrun;
     qDebug() << "Cloudinit:" << cloudinit;
     qDebug() << "Advanced options:" << opts;
-    qDebug() << "initFormat parameter:" << initFormat << "-> _initFormat:" << _initFormat;
+    qDebug() << "initFormat parameter:" << initFormatToString(initFormat) << "-> _initFormat:" << initFormatToString(_initFormat);
 }
 
 void ImageWriter::applyCustomisationFromSettings(const QVariantMap &settings)
@@ -2750,12 +2750,12 @@ void ImageWriter::applyCustomisationFromSettings(const QVariantMap &settings)
     // persistent and ephemeral/runtime settings from the wizard)
 
     // If the selected image does not support customisation, ensure nothing is staged
-    if (_initFormat.isEmpty()) {
+    if (_initFormat == Empty) {
         setImageCustomisation(QByteArray(), QByteArray(), QByteArray(), QByteArray(), QByteArray(), NoAdvancedOptions);
         return;
     }
 
-    if (_initFormat == "systemd") {
+    if (_initFormat == Systemd) {
         _applySystemdCustomisationFromSettings(settings);
     } else {
         // customisation for cloudinit and cloudinit-rpi
@@ -2933,12 +2933,12 @@ void ImageWriter::removePersistedCustomisationSetting(const QString &key)
 
 bool ImageWriter::imageSupportsCustomization()
 {
-    return !_initFormat.isEmpty();
+    return _initFormat != Empty;
 }
 
 bool ImageWriter::imageSupportsCcRpi()
 {
-    return _initFormat == "cloudinit-rpi";
+    return _initFormat == CloudInitRPi;
 }
 
 QStringList ImageWriter::getTranslations()

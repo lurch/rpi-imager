@@ -21,20 +21,6 @@
 
 namespace {
 
-    // Valid init_format values according to schema
-    static const QStringList VALID_INIT_FORMATS = {
-        QStringLiteral(""),
-        QStringLiteral("systemd"),
-        QStringLiteral("cloudinit"),
-        QStringLiteral("cloudinit-rpi"),
-        QStringLiteral("none")
-    };
-
-    // Validate init_format value and return true if valid
-    bool isValidInitFormat(const QString &initFormat) {
-        return VALID_INIT_FORMATS.contains(initFormat);
-    }
-
     // Recursively filter OS entries with invalid init_format values
     QJsonArray filterInvalidInitFormats(const QJsonArray &list) {
         QJsonArray filtered;
@@ -338,7 +324,7 @@ bool OSListModel::reload()
                 }
             }
         }
-        os.initFormat = obj["init_format"].toString();
+        stringToInitFormat(obj["init_format"].toString(), &os.initFormat);
         os.releaseDate = obj["release_date"].toString();
         os.url = obj["url"].toString();
         os.subitemsJson = obj["subitems_json"].toString();

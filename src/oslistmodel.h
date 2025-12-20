@@ -6,6 +6,8 @@
 #ifndef OSLISTMODEL_H
 #define OSLISTMODEL_H
 
+#include "initformat.h"
+
 #include <QAbstractItemModel>
 #ifndef CLI_ONLY_BUILD
 #include <QQmlEngine>
@@ -55,7 +57,7 @@ public:
         QStringList devices; // not used by QML but present in JSON
         QStringList capabilities;
         QString icon;
-        QString initFormat;
+        InitFormat initFormat;
         QString releaseDate;
         QString url;
         QString subitemsJson;

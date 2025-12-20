@@ -1477,8 +1477,8 @@ void DownloadThread::_writeComplete()
 
     qDebug() << "Checking customization: config=" << !_config.isEmpty() << "cmdline=" << !_cmdline.isEmpty() 
              << "firstrun=" << !_firstrun.isEmpty() << "cloudinit=" << !_cloudinit.isEmpty() 
-             << "initFormat=" << _initFormat << "isEmpty=" << _initFormat.isEmpty();
-    if ((!_config.isEmpty() || !_cmdline.isEmpty() || !_firstrun.isEmpty() || !_cloudinit.isEmpty()) && !_initFormat.isEmpty())
+             << "initFormat=" << initFormatToString(_initFormat) << "isEmpty=" << (_initFormat == Empty);
+    if ((!_config.isEmpty() || !_cmdline.isEmpty() || !_firstrun.isEmpty() || !_cloudinit.isEmpty()) && (_initFormat != Empty))
     {
         if (!_customizeImage())
         {
@@ -1844,7 +1844,7 @@ qint64 DownloadThread::_sectorsWritten()
     return -1;
 }
 
-void DownloadThread::setImageCustomisation(const QByteArray &config, const QByteArray &cmdline, const QByteArray &firstrun, const QByteArray &cloudinit, const QByteArray &cloudInitNetwork, const QByteArray &initFormat, const ImageOptions::AdvancedOptions opts)
+void DownloadThread::setImageCustomisation(const QByteArray &config, const QByteArray &cmdline, const QByteArray &firstrun, const QByteArray &cloudinit, const QByteArray &cloudInitNetwork, const InitFormat initFormat, const ImageOptions::AdvancedOptions opts)
 {
     _config = config;
     _cmdline = cmdline;
@@ -1853,7 +1853,7 @@ void DownloadThread::setImageCustomisation(const QByteArray &config, const QByte
     _cloudinitNetwork = cloudInitNetwork;
     _initFormat = initFormat;
     _advancedOptions = opts;
-    qDebug() << "DownloadThread::setImageCustomisation - initFormat:" << initFormat << "cloudinit empty:" << cloudinit.isEmpty() << "cloudinitNetwork empty:" << cloudInitNetwork.isEmpty();
+    qDebug() << "DownloadThread::setImageCustomisation - initFormat:" << initFormatToString(initFormat) << "cloudinit empty:" << cloudinit.isEmpty() << "cloudinitNetwork empty:" << cloudInitNetwork.isEmpty();
 }
 
 void DownloadThread::setDebugDirectIO(bool enabled)
@@ -1969,14 +1969,14 @@ bool DownloadThread::_customizeImage()
         {
             // CustomisationGenerator now creates complete scripts with header and footer
             // No need to add them here anymore
-            if (_initFormat == "systemd") {
+            if (_initFormat == Systemd) {
                 fat->writeFile("firstrun.sh", _firstrun);
                 _cmdline += " systemd.run=/boot/firstrun.sh systemd.run_success_action=reboot systemd.unit=kernel-command-line.target";
             }
         }
 
-        auto initCloud = _initFormat == "cloudinit" || _initFormat == "cloudinit-rpi";
-        qDebug() << "_customizeImage: _initFormat=" << _initFormat << "initCloud=" << initCloud << "_cloudinit.isEmpty()=" << _cloudinit.isEmpty();
+        auto initCloud = _initFormat == CloudInit || _initFormat == CloudInitRPi;
+        qDebug() << "_customizeImage: _initFormat=" << initFormatToString(_initFormat) << "initCloud=" << initCloud << "_cloudinit.isEmpty()=" << _cloudinit.isEmpty();
         if (initCloud) {
             // Write meta-data file for NoCloud datasource
             // cloud-init requires meta-data to be present for proper datasource detection

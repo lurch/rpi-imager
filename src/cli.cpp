@@ -113,8 +113,8 @@ int Cli::run()
         qInstallMessageHandler(devnullMsgHandler);
     }
     _quiet = parser.isSet("quiet");
-    QByteArray initFormat = (parser.value("cloudinit-userdata").isEmpty()
-                             && parser.value("cloudinit-networkconfig").isEmpty() ) ? "systemd" : "cloudinit";
+    InitFormat initFormat = (parser.value("cloudinit-userdata").isEmpty()
+                             && parser.value("cloudinit-networkconfig").isEmpty() ) ? Systemd : CloudInit;
     
     // Handle secure boot key if provided
     ImageOptions::AdvancedOptions advancedOptions = ImageOptions::NoAdvancedOptions;
