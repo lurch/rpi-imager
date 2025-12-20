@@ -114,7 +114,9 @@ int Cli::run()
     }
     _quiet = parser.isSet("quiet");
     InitFormat initFormat = (parser.value("cloudinit-userdata").isEmpty()
-                             && parser.value("cloudinit-networkconfig").isEmpty() ) ? Systemd : CloudInit;
+                             && parser.value("cloudinit-networkconfig").isEmpty() ) ?
+                            (parser.value("first-run-script").isEmpty() ? Empty : Systemd)
+                            : CloudInit;
     
     // Handle secure boot key if provided
     ImageOptions::AdvancedOptions advancedOptions = ImageOptions::NoAdvancedOptions;
